@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f9d9de">
+  <title>24题测你的好运体质</title>
+  <style>
+    :root { --rose:#6b3a45; --pink:#f9d9de; --cream:#fff7f2; --gold:#d9b98a; --paper:#fffaf7; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; color:var(--rose); background:linear-gradient(155deg,#fff8f4 0%,#f9d9de 100%); font-family:"Noto Sans SC","Microsoft YaHei",sans-serif; }
+    button { font:inherit; cursor:pointer; }
+    #app { width:min(100%,480px); min-height:100dvh; margin:auto; padding:max(24px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
+    .screen { width:100%; min-height:calc(100dvh - 52px); display:flex; flex-direction:column; animation:in .25s ease-out; }
+    .decorated { position:relative; isolation:isolate; }
+    .decorated::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.12; background:url('assets/emblem.webp') center/cover no-repeat; }
+    @keyframes in { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+    .home { text-align:center; justify-content:center; gap:14px; }
+    .hero { width:min(86vw,340px); margin:auto; }
+    .cover { display:block; width:100%; border-radius:22px; box-shadow:0 16px 35px rgba(107,58,69,.13); }
+    h1 { font-size:clamp(28px,7vw,36px); line-height:1.2; margin:0; letter-spacing:.02em; font-weight:800; }
+    .sub { font-size:17px; margin:0 0 6px; opacity:.78; }
+    .notice { margin:12px 0 0; font-size:13px; opacity:.72; }
+    .primary,.option { min-height:56px; width:100%; border-radius:16px; border:1px solid rgba(217,185,138,.7); background:#fffdfb; color:var(--rose); text-align:left; padding:14px 18px; font-size:16px; line-height:1.45; transition:transform .15s,background .15s; }
+    .primary { border:0; text-align:center; background:var(--rose); color:#fff; font-weight:700; font-size:18px; margin-top:6px; box-shadow:0 8px 18px rgba(107,58,69,.18); }
+    .primary:active,.option:active { transform:scale(.98); }
+    .secondary { min-height:52px; width:100%; border-radius:16px; border:1px solid var(--rose); background:transparent; color:var(--rose); font-weight:700; font-size:16px; }
+    .topline { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; margin:4px 0 10px; }
+    .progress { height:7px; overflow:hidden; border-radius:99px; background:rgba(107,58,69,.12); margin-bottom:28px; }
+    .progress > i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#c9748c,var(--gold)); transition:width .2s; }
+    .question { font-size:clamp(23px,6vw,29px); line-height:1.45; margin:0 0 24px; font-weight:800; }
+    .options { display:grid; gap:12px; }
+    .option { display:flex; align-items:center; gap:12px; }
+    .option::before { content:attr(data-label); flex:0 0 26px; height:26px; display:grid; place-items:center; border-radius:50%; border:1px solid var(--gold); font-size:13px; color:#9a6f51; }
+    .back { margin-top:auto; padding:22px 0 4px; border:0; background:transparent; color:var(--rose); text-decoration:underline; font-size:15px; }
+    .result { align-items:center; text-align:center; padding-top:6px; }
+    .result .eyebrow { margin:2px 0 4px; font-size:15px; opacity:.75; }
+    .result h1 { margin-bottom:8px; }
+    .quote { margin:0 0 15px; color:#875362; line-height:1.6; font-size:16px; }
+    .result-card { width:min(68vw,280px); border-radius:16px; box-shadow:0 13px 28px rgba(107,58,69,.17); margin:0 auto 18px; }
+    .other-types { width:100%; margin:2px 0 18px; }
+    .other-types h2 { margin:0 0 11px; font-size:18px; font-weight:800; }
+    .overview { display:block; width:100%; border-radius:16px; box-shadow:0 13px 28px rgba(107,58,69,.13); }
+    .copy { text-align:left; margin:0 0 20px; padding:16px; border:1px solid rgba(217,185,138,.6); background:rgba(255,255,255,.58); border-radius:16px; line-height:1.75; font-size:15px; }
+    .actions { width:100%; display:grid; gap:11px; }
+    .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--rose); color:white; padding:11px 16px; border-radius:99px; font-size:14px; box-shadow:0 8px 22px rgba(0,0,0,.16); }
+    @media (min-width:481px) { #app { box-shadow:0 0 45px rgba(107,58,69,.07); background:rgba(255,255,255,.12); } }
+  </style>
+</head>
+<body><main id="app" aria-live="polite"></main>
+  <script>
+// 题目与选项文案；分值只供本地计分，不展示给答题者。
+window.QUIZ_QUESTIONS = [
+  ['早上醒来，你第一件事通常是？',['先在被子里赖一会儿，听听外面的声音','拉开窗帘，看看今天的光','摸过手机，看看有没有人找我','直接坐起来，想今天要干成什么']],
+  ['朋友临时邀你去一个没去过的小城，你会？',['看那天状态，能睡饱就去','先问清楚行程和回程时间，再决定','先问问还有谁去，跟着大家的安排','立刻答应，没去过才好玩']],
+  ['做决定的时候，你更常？',['问问身边的人，听大家怎么说','自己拍板，后果自己担','自己先想清楚，再听意见','心里有个大概，再找个人确认一下']],
+  ['收到一份没想到的礼物，你的第一反应是？',['直接问他想要什么回礼，把这件事办明白','会想他为什么送、是不是我哪里值得','当场开心地谢他，说下次我请','收好，记在心里，改天还一份差不多的']],
+  ['旅行时，哪种时刻最让你觉得“值了”？',['和同行的人什么都不说，也不觉得尴尬','按计划走完最后一个点，时间刚刚好','临时改道，误打误撞进了一家小店','一个人坐在没人的地方，看天慢慢变色']],
+  ['朋友最常因为什么依赖你？',['我总能把事情推着往前走','我记得他们的口味和小习惯','我敢陪他们做没试过的事','我答应的事，不会变']],
+  ['深夜翻到一张旧照片，你会？',['看两眼，收起来，继续睡','想想那时候的自己，现在走到哪了','想起照片里那个人对我的好','停在那个瞬间很久，情绪一下子涌上来']],
+  ['计划被临时打乱，你的第一感受是？',['会先失落一会儿，因为期待落空了','算了，也不急这一天','马上开始想新方案','反而有点兴奋，说不定有更好的事']],
+  ['你更愿意把时间花在？',['去一个没去过的地方','陪一个需要我的人','做一件能拿出来说的事','把生活理顺，按自己的节奏过']],
+  ['别人夸你“很温柔”，你心里会？',['接受，然后继续做我的事','有点不好意思，觉得他只是客气','会想，他是不是只看到了我的一面','开心，这正是我想要的评价']],
+  ['手机里最舍不得删的是？',['一段语音，某个人的声音','和家人的一张合照','一张随手拍的、不知道为什么拍的照片','一张清单，上面都是做完的事']],
+  ['如果有一整天空闲，你更想？',['有人约就出去，没人约就在家','给一个重要的人做顿饭','提前排好这一天，按计划过','把手上的事推进一步']],
+  ['难过的时候，你最需要的是？',['有人告诉我“你已经做得很好”','自己出去走一圈，把情绪处理掉','有人抱抱我，说没关系','给我一点独处时间，我自己会好']],
+  ['你对“稳定”的感觉是？',['稳定是暂时的，我想边走边看','安心，像有根','稳定里要有光，不然我会枯萎','有点闷，但需要它托底']],
+  ['你更容易记住一个人的？',['他身上那些怪癖和反差','他对我的好','他做成过什么事','他说到做到的样子']],
+  ['如果好运能借你一样东西，你选？',['一套能自己安排人生的方法','一双能接住别人的手','一段不被打断的时间','一个被看见的机会']],
+  ['你对“未知”的态度是？',['有点怕，但会先做计划再走','好奇大过害怕，先走一步','会想很多种可能，情绪先动','不急，到了再说']],
+  ['你希望别人怎么形容你？',['温暖，值得依靠','有光，做事漂亮','靠谱，说到做到','有趣，总有新鲜事']],
+  ['你发了一条笔记，半天没什么人回应，你会？',['自己复盘一下，下次换个发法','会反复看，想是不是哪里发得不对','有点失落，但过一会儿就好了','去问问朋友，觉得怎么样']],
+  ['朋友搬家叫你去帮忙，你更可能是？',['听安排，让搬什么搬什么','会先想他为什么找我，是不是觉得我靠谱','去了顺手把东西归置好，不用人说','提前问清楚几点到、要带什么，把时间排好']],
+  ['一群人出去玩，到了发现和想象中不一样，你会？',['自己查查附近有什么，重新排一下','算了，就这样吧，跟着大家','有点失落，但不想扫兴','提议换个地方，问问大家去不去']],
+  ['一个很长的假期，你更想怎么过？',['有人约就出去，没人约就在家','提前把想做的事排好','看心情，想干嘛干嘛','定几个想去的地方，其他随缘']],
+  ['一件事终于做成了，你最先想到的是？',['等别人来夸我','终于可以拿出去给人看了','自己复盘一下，想想是怎么成的','已经在想下一件要做什么']],
+  ['有一个不错的机会，但要从头开始，你会？',['先问问身边人的意见，看他们怎么说','想这件事能不能让我被更多人看到','先把路线和退路都算清楚，再决定','先试试，不行再换']]
+].map(([question, options], index) => ({ question, options, scores: [
+  [1,3,2,4],[1,4,2,3],[1,4,3,2],[4,1,3,2],[1,4,3,2],[4,1,3,2],
+  [2,4,1,3],[2,1,4,3],[3,1,2,4],[4,2,1,3],[2,1,3,4],[1,2,4,3],
+  [2,4,1,3],[4,2,3,1],[2,1,3,4],[4,1,3,2],[3,4,2,1],[1,2,4,3],
+  [4,1,2,3],[1,2,3,4],[4,1,2,3],[1,4,2,3],[1,2,3,4],[1,2,4,3]
+][index] }));
+
+window.RESULTS = [
+  { key:'sugar', max:36, name:'糖霜体质', image:'assets/sugar.webp', quote:'你不是运气好，你是把温柔活成了磁铁。', text:'你走进一个空间时，会让周围的人不自觉放松下来。你记得细节，也愿意把体贴留给别人。你的好运常常藏在关系里的回声：你先给出善意，于是也更容易被温柔接住。别忘了，照顾别人和照顾自己并不冲突；偶尔把回应世界的时间留给自己，也是一种很好的运气。', share:'我测出了糖霜体质：原来温柔也会自带好运。' },
+  { key:'gold', max:48, name:'金箔体质', image:'assets/gold.webp', quote:'你不需要被所有人喜欢，你只需要被对的人看见。', text:'你身上有一种很明确的亮：你愿意把事情做漂亮，也愿意为自己的目标举手。你在意成果，但不是只为掌声，而是想让能力真的被看见。你的好运来自敢于向前一步。做完一件事时，别急着奔向下一件；给自己一个清楚的“完成”时刻，会让这份光更稳。', share:'我测出了金箔体质：我天生就该被看见。' },
+  { key:'tide', max:60, name:'潮汐体质', image:'assets/tide.webp', quote:'你不是情绪化，你只是比别人更早听见海的声音。', text:'你对气氛、语气和细节有很细的感受力。一首歌、一句没回的消息，都可能在你心里停留很久。这不是麻烦，而是你与世界相处的分辨率很高。你的好运不在于永远顺利，而在每一次情绪退潮后，都能带回一点新的理解。给自己留一个缓冲区，会让你的敏感更自在。', share:'我测出了潮汐体质：我听得见自己的海。' },
+  { key:'glow', max:72, name:'微光体质', image:'assets/glow.webp', quote:'你不追光，你自己就是那盏一直亮着的灯。', text:'你不一定最会表达，但总能把生活稳稳接住。朋友知道有你在，事情就不会散；你也懂得把日子慢慢过成有秩序的样子。你的好运来自持续，而不是声势。别把“我可以”当成唯一答案：允许自己偶尔不安排、不解决、不逞强，才会让那盏灯长久地亮。', share:'我测出了微光体质：不用追光，我自己就在发亮。' },
+  { key:'dandelion', max:84, name:'蒲公英体质', image:'assets/dandelion.webp', quote:'你不是没有根，你是把根带在身上。', text:'你对新鲜的地方、新的可能有天然的好奇。你不太适合被写死的剧本，更愿意一边走一边确认自己真正喜欢什么。你的好运来自出发：很多机会不是等来的，是你走出去才遇见的。自由不是没有锚点；留下一两个稳定的小习惯，会让你在变化里也有安心落脚的地方。', share:'我测出了蒲公英体质：风一吹，我就去下一个地方。' },
+  { key:'orbit', max:96, name:'星轨体质', image:'assets/orbit.webp', quote:'你不是控制欲强，你只是不喜欢把人生交给意外。', text:'你擅长提前准备，也习惯把路线、时间和退路想清楚。你用秩序换来安全感，这让你在别人慌乱时依然能稳住自己。你的好运常常藏在“提前一步”里。也可以偶尔给计划留一点空白：不确定并不总是失控，意外有时会把你带到更喜欢的地方。', share:'我测出了星轨体质：我的轨道由我自己铺。' }
+];
+
+window.getResult = (score) => window.RESULTS.find(item => score <= item.max) || window.RESULTS.at(-1);
+
+  </script>
+  <script>
+    const app = document.querySelector('#app');
+    let answers = [], current = 0;
+    const escapeHtml = (s) => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    function route() { const m = location.hash.match(/^#r=([a-z]+)$/); return m ? m[1] : ''; }
+    function home() { history.replaceState(null,'',location.pathname + location.search); app.innerHTML = `<section class="screen home"><div class="hero"><img class="cover" src="assets/cover-v5.webp" alt="24题测你的好运体质封面"></div><button class="primary" id="start">开始测试</button><p class="notice">仅娱乐参考，不是心理测评</p></section>`; document.querySelector('#start').onclick=()=>{ answers=[]; current=0; quiz(); }; }
+    function quiz() { const q=QUIZ_QUESTIONS[current], pct=Math.round(current/QUIZ_QUESTIONS.length*100); app.innerHTML=`<section class="screen decorated"><div class="topline"><span>第 ${current+1} / ${QUIZ_QUESTIONS.length} 题</span><span>${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div><h1 class="question">${escapeHtml(q.question)}</h1><div class="options">${q.options.map((o,i)=>`<button class="option" data-choice="${i}" data-label="${'ABCD'[i]}">${escapeHtml(o)}</button>`).join('')}</div>${current?'<button class="back" id="back">返回上一题</button>':''}</section>`;
+      document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{answers[current]=Number(b.dataset.choice); if(current===QUIZ_QUESTIONS.length-1) showResult(getResult(answers.reduce((sum,a,i)=>sum+QUIZ_QUESTIONS[i].scores[a],0)).key); else { current++; quiz(); }});
+      const back=document.querySelector('#back'); if(back) back.onclick=()=>{current--; quiz();};
+    }
+    function toast(text){const e=document.createElement('div');e.className='toast';e.textContent=text;document.body.append(e);setTimeout(()=>e.remove(),1800)}
+    function showResult(key) { const r=RESULTS.find(x=>x.key===key)||RESULTS[0]; location.hash=`r=${r.key}`; app.innerHTML=`<section class="screen result decorated"><p class="eyebrow">你的结果是</p><img class="result-card" src="${r.image}" alt="${r.name}结果卡"><h1>${r.name}</h1><p class="quote">${r.quote}</p><p class="copy">${r.text}</p><section class="other-types" aria-label="其他五种好运体质"><h2>其他五种好运体质</h2><img class="overview" src="assets/overview.webp" alt="六种好运体质总览"></section><div class="actions"><button class="primary" id="retry">再测一次</button><button class="secondary" id="share">复制分享文案</button></div><p class="notice">仅娱乐参考，不是心理测评</p></section>`; document.querySelector('#retry').onclick=home; document.querySelector('#share').onclick=async()=>{try{await navigator.clipboard.writeText(r.share);toast('分享文案已复制')}catch{prompt('复制这段分享文案：',r.share)}}; }
+    const initial=route(); initial ? showResult(initial) : home();
+  </script>
+</body></html>
